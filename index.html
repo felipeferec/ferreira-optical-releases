@@ -1,0 +1,570 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ferreira Optical</title>
+<meta name="description" content="Ferreira Optical: vidro óptico para o DaVinci Resolve. Refração, reflexo e dispersão pela física da luz. Download para Mac e Windows.">
+<meta name="theme-color" content="#000000">
+<!-- Provisional fonts (D-070): Archivo Expanded stands in for Owners Wide, Inter for Abacaxi Latin.
+     Swap for the brand pack's files when available. -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..800&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --orange: #FF4400; --black: #000000; --soft: #1A1A1A; --dark: #333333; --grey: #4D4D4D; --white: #FFFFFF;
+    --wide: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --text: "Inter", "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; background: var(--black); color: var(--white); }
+  body { font: 16px/1.6 var(--text); -webkit-font-smoothing: antialiased; overflow-x: hidden; }
+  a { color: inherit; }
+  .wide { font-family: var(--wide); font-stretch: 125%; font-weight: 700; text-transform: uppercase; letter-spacing: .02em; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+  /* the glass scene sits behind everything */
+  #scene { position: fixed; inset: 0; width: 100vw; height: 100vh; display: block; z-index: 0; }
+
+  /* system labels: orange box, black text (brand rule) */
+  .tag { display: inline-block; background: var(--orange); color: var(--black); font: 700 11px/1 var(--wide);
+         font-stretch: 125%; letter-spacing: .08em; text-transform: uppercase; padding: 6px 8px 5px; }
+  .micro { font: 600 11px/1.5 var(--wide); font-stretch: 125%; letter-spacing: .08em; text-transform: uppercase; color: var(--white); }
+
+  header { position: fixed; top: 0; left: 0; right: 0; z-index: 5; display: flex; justify-content: space-between;
+           align-items: center; padding: 22px 28px; pointer-events: none;
+           background: linear-gradient(to bottom, rgba(0,0,0,.85) 0, rgba(0,0,0,.6) 60%, rgba(0,0,0,0) 100%); }
+  header > * { pointer-events: auto; }
+  .brand { display: flex; align-items: baseline; gap: 10px; text-decoration: none; }
+  .brand b { font: 800 22px/1 var(--wide); font-stretch: 125%; letter-spacing: -.01em; text-transform: lowercase;
+             transform: skewX(-8deg); display: inline-block; }
+  nav { display: flex; gap: 8px; }
+  nav a { text-decoration: none; border: 1px solid rgba(255,255,255,.55); padding: 8px 12px 7px; }
+  nav a:hover, nav a:focus-visible { background: var(--white); color: var(--black); outline: none; }
+
+  .hero { position: relative; z-index: 1; height: 100vh; min-height: 560px; pointer-events: none; }
+  .corner { position: absolute; }
+  .bl { left: 28px; bottom: 26px; }
+  .br { right: 28px; bottom: 26px; text-align: right; }
+  .hint { left: 50%; bottom: 26px; transform: translateX(-50%); opacity: .7; white-space: nowrap; }
+  .hint i { display: inline-block; width: 1px; height: 22px; background: var(--white); vertical-align: middle;
+            margin-right: 10px; animation: drop 1.8s ease-in-out infinite; transform-origin: top; }
+  @keyframes drop { 0% { transform: scaleY(0); } 50% { transform: scaleY(1); } 100% { transform: scaleY(0); transform-origin: bottom; } }
+
+  /* content slides over the scene */
+  .content { position: relative; z-index: 2; background: linear-gradient(to bottom, rgba(0,0,0,0) 0, rgba(0,0,0,.92) 140px, var(--black) 320px); }
+  .wrap { max-width: 1120px; margin: 0 auto; padding: 160px 28px 0; }
+  section.block { display: grid; grid-template-columns: 220px 1fr; gap: 28px; padding: 54px 0; border-top: 1px solid var(--dark); }
+  section.block:first-child { border-top: 0; }
+  .block h2 { margin: 0; }
+  .block p { margin: 0 0 12px; color: #e9e9e9; max-width: 620px; }
+  .lead { font: 700 clamp(30px, 5.2vw, 64px)/.98 var(--wide); font-stretch: 125%; text-transform: uppercase;
+          letter-spacing: -.01em; margin: 0 0 26px; }
+  .downloads { display: flex; gap: 14px; flex-wrap: wrap; margin-top: 8px; }
+  a.btn { display: flex; justify-content: space-between; align-items: center; gap: 28px; min-width: 300px;
+          padding: 20px 22px 18px; text-decoration: none; font: 700 15px/1 var(--wide); font-stretch: 125%;
+          text-transform: uppercase; letter-spacing: .04em; transition: transform .25s ease, background .25s ease; }
+  a.btn.primary { background: var(--orange); color: var(--black); }
+  a.btn.ghost { border: 1px solid var(--white); color: var(--white); }
+  a.btn:hover, a.btn:focus-visible { transform: translateY(-3px); outline: none; }
+  a.btn.ghost:hover, a.btn.ghost:focus-visible { background: var(--white); color: var(--black); }
+  a.btn span.arrow { font-size: 20px; }
+  .notes { white-space: pre-line; border-left: 3px solid var(--orange); padding: 2px 0 2px 18px; color: #e9e9e9; }
+  ul.req { list-style: none; padding: 0; margin: 0; }
+  ul.req li { padding: 12px 0; border-bottom: 1px solid var(--soft); color: #e9e9e9; display: grid; grid-template-columns: 120px 1fr; gap: 16px; }
+  ul.req li b { font: 700 11px/1.9 var(--wide); font-stretch: 125%; letter-spacing: .08em; text-transform: uppercase; color: var(--white); }
+
+  footer { position: relative; z-index: 2; background: var(--orange); color: var(--black); margin-top: 90px; }
+  footer .wrap { padding: 54px 28px 40px; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 24px; align-items: end; }
+  footer .sign { font: 800 clamp(34px, 7vw, 96px)/.9 var(--wide); font-stretch: 125%; text-transform: uppercase; letter-spacing: -.02em; margin: 0; }
+  footer .micro { color: var(--black); }
+
+  /* loader */
+  #loader { position: fixed; inset: 0; z-index: 10; background: var(--black); display: flex; align-items: center;
+            justify-content: center; transition: opacity .7s ease, visibility .7s; }
+  #loader.done { opacity: 0; visibility: hidden; }
+  #loader .tag { font-size: 13px; padding: 9px 12px 8px; }
+
+  @media (max-width: 760px) {
+    header { padding: 16px; }
+    nav a.optional { display: none; }
+    .bl, .br { bottom: 64px; }
+    .bl { left: 16px; } .br { right: 16px; }
+    .hint { bottom: 22px; }
+    .wrap { padding: 120px 16px 0; }
+    section.block { grid-template-columns: 1fr; gap: 16px; padding: 40px 0; }
+    a.btn { min-width: 0; width: 100%; }
+    ul.req li { grid-template-columns: 1fr; gap: 2px; }
+    footer .wrap { padding: 40px 16px 32px; }
+  }
+  /* prism lens over the text (script at the end) */
+  .pw { display: inline-block; white-space: nowrap; }
+  .pc { display: inline-block; transition: transform .22s cubic-bezier(.2,.7,.2,1), text-shadow .22s ease; will-change: transform; }
+  .lens { position: fixed; left: 0; top: 0; z-index: 8; width: 240px; height: 240px; border-radius: 50%;
+          border: 1px solid rgba(255,255,255,.28); pointer-events: none; opacity: 0; transition: opacity .25s ease;
+          mix-blend-mode: difference; }
+  .lens.on { opacity: 1; }
+  .lens span { position: absolute; left: 50%; top: 100%; transform: translate(-50%, 8px); white-space: nowrap;
+               font: 700 10px/1 var(--wide); font-stretch: 125%; letter-spacing: .1em; color: var(--white); }
+  @media (prefers-reduced-motion: reduce) { .pc { transition: none; } }
+  @media (prefers-reduced-motion: reduce) { .hint i { animation: none; } a.btn { transition: none; } }
+</style>
+</head>
+<body>
+<div id="loader" aria-hidden="true"><span class="tag" id="count">Ferreira Optical · 000</span></div>
+<canvas id="scene" aria-hidden="true"></canvas>
+
+<header>
+  <a class="brand" href="#top" aria-label="ferreira, início"><b>ferreira©</b><span class="micro">Optical</span></a>
+  <nav class="micro" aria-label="Download">
+    <a href="https://github.com/felipeferec/ferreira-optical-releases/releases/download/v0.18.0/Ferreira-Optical-Mac.zip">Mac</a>
+    <a href="https://github.com/felipeferec/ferreira-optical-releases/releases/download/v0.18.0/Ferreira-Optical-Windows.zip">Windows</a>
+    <a class="optional" href="#comprou">Já comprou</a>
+  </nav>
+</header>
+
+<main id="top">
+  <div class="hero">
+    <h1 class="sr">Ferreira Optical: vidro óptico para o DaVinci Resolve</h1>
+    <div class="corner bl micro">3.7172° S, 38.5433° W<br>Fortaleza-CE · UTC-3</div>
+    <div class="corner hint micro"><i></i>Mova o mouse · role</div>
+    <div class="corner br micro">OFX · DaVinci Resolve<br>v0.18.0 · FF4400</div>
+  </div>
+
+  <div class="content">
+    <div class="wrap">
+      <section class="block" id="download">
+        <h2><span class="tag">01 — Download</span></h2>
+        <div>
+          <p class="lead">Vidro que se comporta como vidro.</p>
+          <p>Refração, reflexo e dispersão calculados pela física da luz, quadro a quadro, dentro do DaVinci Resolve. O prisma desta página é calculado do mesmo jeito.</p>
+          <div class="downloads">
+            <a class="btn primary" href="https://github.com/felipeferec/ferreira-optical-releases/releases/download/v0.18.0/Ferreira-Optical-Mac.zip"><span>Baixar para Mac</span><span class="arrow" aria-hidden="true">↓</span></a>
+            <a class="btn ghost" href="https://github.com/felipeferec/ferreira-optical-releases/releases/download/v0.18.0/Ferreira-Optical-Windows.zip"><span>Baixar para Windows</span><span class="arrow" aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+      </section>
+
+      <section class="block" id="comprou">
+        <h2><span class="tag">02 — Já comprou?</span></h2>
+        <div>
+          <p>Feche o DaVinci Resolve, baixe a versão do seu sistema e rode o instalador. A sua licença continua ativa: não precisa digitar a chave de novo.</p>
+          <p>O plugin avisa sozinho quando sai uma versão nova, em Setup → Updates.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="tag">03 — Teste</span></h2>
+        <div>
+          <p>O download é a versão completa. Sem licença, tudo funciona e o render sai com o símbolo da marca. Com a licença, o símbolo some.</p>
+        </div>
+      </section>
+
+      <section class="block">
+        <h2><span class="tag">04 — Novidades</span></h2>
+        <div><div class="notes">Primeira versão pública. Gizmo com controles de IOR, Dispersão e Reflexo em volta do objeto, painel de curvas reorganizado, versão para Windows e aviso automático de novas versões dentro do plugin (Setup → Updates).</div></div>
+      </section>
+
+      <section class="block">
+        <h2><span class="tag">05 — Requisitos</span></h2>
+        <ul class="req">
+          <li><b>Resolve</b><span>DaVinci Resolve 18 ou mais novo, efeito em Effects → OpenFX.</span></li>
+          <li><b>Mac</b><span>macOS 12 ou mais novo, Apple Silicon ou Intel.</span></li>
+          <li><b>Windows</b><span>Windows 10 ou 11, 64 bits. Placas NVIDIA usam a GPU; as outras, o processador.</span></li>
+        </ul>
+      </section>
+    </div>
+
+    <footer>
+      <div class="wrap">
+        <p class="sign">A vision<br>made of many.</p>
+        <div class="micro">Felipe Ferreira · Fortaleza-CE<br>Ferreira Optical v0.18.0</div>
+      </div>
+    </footer>
+  </div>
+</main>
+
+<script>
+(() => {
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const canvas = document.getElementById('scene');
+  const loader = document.getElementById('loader'), count = document.getElementById('count');
+
+  // ---- loader counter -------------------------------------------------------
+  let shown = 0, ready = false;
+  const started = performance.now();
+  (function tick() {
+    const target = ready ? 100 : Math.min(90, (performance.now() - started) / 12);
+    shown += (target - shown) * 0.18;
+    const n = Math.round(shown);
+    count.textContent = 'Ferreira Optical · ' + String(n).padStart(3, '0');
+    if (ready && n >= 100) { loader.classList.add('done'); return; }
+    requestAnimationFrame(tick);
+  })();
+
+  // ---- the scene behind the glass (2D canvas → texture) ---------------------
+  const bg = document.createElement('canvas');
+  const g2 = bg.getContext('2d');
+  function wideFont(px) {
+    g2.font = `800 ${px}px Archivo, "Helvetica Neue", Arial, sans-serif`;
+    if ('fontStretch' in g2) g2.fontStretch = 'expanded';
+  }
+  let mask = null;   // headline canvas (WebGL only)
+  function drawBackground(W, H, dpr) {
+    bg.width = W; bg.height = H;
+    g2.fillStyle = '#000'; g2.fillRect(0, 0, W, H);
+    // vertical lines (the brand's moiré language): two grids that beat against each other
+    const step = 7 * dpr;
+    g2.fillStyle = 'rgba(255,255,255,0.07)';
+    for (let x = 0; x < W; x += step) g2.fillRect(Math.round(x), 0, Math.max(1, dpr), H);
+    g2.fillStyle = 'rgba(255,255,255,0.035)';
+    for (let x = 0; x < W; x += step * 1.07) g2.fillRect(Math.round(x), 0, Math.max(1, dpr), H);
+    // the orange disc: a frame for the look
+    const cx = W * 0.5, cy = H * 0.5, R = Math.min(W, H) * (W > H ? 0.27 : 0.3);
+    g2.fillStyle = '#FF4400';
+    g2.beginPath(); g2.arc(cx, cy, R, 0, Math.PI * 2); g2.fill();
+    // headline: white on black, black where it crosses the orange (never white on orange).
+    // With WebGL it goes to its own mask, and the shader draws it as a moiré.
+    const lines = W > H * 0.9 ? ['FERREIRA', 'OPTICAL'] : ['FERREI-', 'RA', 'OPTICAL'];
+    let size = H * 0.2;
+    wideFont(size);
+    const widest = Math.max(...lines.map(l => g2.measureText(l).width));
+    size *= Math.min(1, (W * 0.88) / widest);
+    wideFont(size);
+    const lh = size * 0.92, top = cy - (lines.length * lh) / 2 + size * 0.78;
+    const text = (ctx, colour) => { ctx.fillStyle = colour; lines.forEach((l, i) => ctx.fillText(l, cx, top + i * lh)); };
+    g2.textAlign = 'center';
+    if (mask) {
+      mask.width = W; mask.height = H;
+      const m2 = mask.getContext('2d');
+      m2.fillStyle = '#000'; m2.fillRect(0, 0, W, H);
+      m2.font = g2.font; if ('fontStretch' in m2) m2.fontStretch = 'expanded';
+      m2.textAlign = 'center';
+      text(m2, '#FFFFFF');
+    } else {
+      text(g2, '#FFFFFF');
+      g2.save(); g2.beginPath(); g2.arc(cx, cy, R, 0, Math.PI * 2); g2.clip(); text(g2, '#000000'); g2.restore();
+    }
+    // small system marks
+    g2.font = `700 ${11 * dpr}px Archivo, Arial, sans-serif`;
+    if ('fontStretch' in g2) g2.fontStretch = 'expanded';
+    g2.textAlign = 'left'; g2.fillStyle = 'rgba(255,255,255,0.55)';
+    g2.fillText('IOR 1.52 · ABBE 59 · λ 486–656 NM', cx - R, cy + R + 26 * dpr);
+  }
+
+  // ---- WebGL: a glass prism traced per pixel (refraction, Fresnel, dispersion) -
+  const gl = canvas.getContext('webgl', { antialias: false, alpha: false, premultipliedAlpha: false });
+  if (!gl) {   // no WebGL: show the scene itself, without glass
+    const fallback = () => {
+      const dpr = Math.min(devicePixelRatio || 1, 1.5);
+      canvas.width = innerWidth * dpr; canvas.height = innerHeight * dpr;
+      drawBackground(canvas.width, canvas.height, dpr);
+      canvas.getContext('2d').drawImage(bg, 0, 0);
+    };
+    document.fonts.ready.then(() => { fallback(); ready = true; });
+    addEventListener('resize', fallback);
+    return;
+  }
+
+  const vs = `attribute vec2 p; void main(){ gl_Position = vec4(p, 0.0, 1.0); }`;
+  const fs = `
+precision highp float;
+uniform sampler2D uTex;
+uniform vec2 uRes;
+uniform sampler2D uMask;
+uniform vec2 uMouse;
+uniform float uTime, uIor, uDisp, uInr, uHalf, uHover, uDpr;
+uniform mat3 uRot;
+uniform vec3 uPos;
+const float CAMZ = 3.0, PLANEZ = -1.2, FOV = 0.5;
+
+void plane(int i, out vec3 n, out float d) {
+  if (i == 0)      { n = vec3(0.0, 1.0, 0.0);              d = uInr; }
+  else if (i == 1) { n = vec3(0.0, -0.5, 0.8660254);       d = uInr; }
+  else if (i == 2) { n = vec3(0.0, -0.5, -0.8660254);      d = uInr; }
+  else if (i == 3) { n = vec3(1.0, 0.0, 0.0);              d = uHalf; }
+  else             { n = vec3(-1.0, 0.0, 0.0);             d = uHalf; }
+}
+vec3 toObj(vec3 v) { return vec3(dot(uRot[0], v), dot(uRot[1], v), dot(uRot[2], v)); }
+
+bool enter(vec3 o, vec3 d, out float tn, out vec3 nn) {
+  tn = -1e9; float tf = 1e9; nn = vec3(0.0);
+  for (int i = 0; i < 5; i++) {
+    vec3 n; float pd; plane(i, n, pd);
+    float den = dot(n, d), dist = pd - dot(n, o);
+    if (abs(den) < 1e-6) { if (dist < 0.0) return false; continue; }
+    float t = dist / den;
+    if (den < 0.0) { if (t > tn) { tn = t; nn = n; } } else { tf = min(tf, t); }
+  }
+  return tn < tf && tn > 0.0;
+}
+float leave(vec3 p, vec3 d, out vec3 ne) {
+  float best = 1e9; ne = vec3(0.0);
+  for (int i = 0; i < 5; i++) {
+    vec3 n; float pd; plane(i, n, pd);
+    float den = dot(n, d);
+    if (den > 1e-6) { float t = (pd - dot(n, p)) / den; if (t < best) { best = t; ne = n; } }
+  }
+  return max(best, 0.0);
+}
+float hash(vec2 p) { return fract(sin(dot(p, vec2(12.9898, 78.233))) * 43758.5453); }
+// The backdrop: the flat scene plus the headline drawn as a moiré of two line gratings.
+// Near the pointer the second grating turns and retunes, rows tear sideways and the
+// channels split: the title breaks up where you touch it.
+vec3 scene(vec2 uv) {
+  uv = clamp(uv, 0.001, 0.999);
+  vec3 base = texture2D(uTex, uv).rgb;
+  vec2 px = uv * uRes;
+  vec2 dm = (uv - uMouse) * vec2(uRes.x / uRes.y, 1.0);
+  float w = exp(-dot(dm, dm) / 0.045) * uHover;
+  float row = floor(px.y / (9.0 * uDpr));
+  float tick = floor(uTime * 14.0);
+  float tear = (hash(vec2(row, tick)) - 0.5) * step(0.55, hash(vec2(row * 1.7, tick + 3.0))) * w;
+  vec2 muv = uv + vec2(tear * 0.09, 0.0);
+  float split = 0.006 + 0.018 * w;
+  float mR = texture2D(uMask, muv + vec2(split * w, 0.0)).r;
+  float mG = texture2D(uMask, muv).r;
+  float mB = texture2D(uMask, muv - vec2(split * w, 0.0)).r;
+  float f = 1.0 / (4.0 * uDpr);
+  float a = 0.07 + 0.04 * sin(uTime * 0.35) + 0.55 * w;
+  float s1 = 0.5 + 0.5 * cos(6.2831853 * px.x * f);
+  vec2 dir = vec2(cos(a), sin(a));
+  float s2 = 0.5 + 0.5 * cos(6.2831853 * (dot(px, dir) + tear * 400.0) * f * (1.05 + 0.3 * w));
+  float ink = 0.18 + 0.82 * smoothstep(0.04, 0.3, s1 * s2);
+  float orange = step(0.5, base.r) * step(base.g, 0.5);   // on the disc the ink is black
+  vec3 inkCol = vec3(1.0 - orange);
+  return mix(base, inkCol, vec3(mR, mG, mB) * ink);
+}
+// where a world ray lands on the backdrop
+vec3 look(vec3 p, vec3 d) {
+  float asp = uRes.x / uRes.y, halfH = (CAMZ - PLANEZ) * FOV;
+  if (d.z > -0.05) {   // heading back toward the viewer: a dim mirror of the scene
+    vec2 uv = (p.xy + d.xy * 0.8) / vec2(halfH * asp, halfH) * 0.5 + 0.5;
+    return scene(vec2(uv.x, 1.0 - uv.y)) * 0.35;
+  }
+  float t = (PLANEZ - p.z) / d.z;
+  vec3 h = p + d * t;
+  return scene(h.xy / vec2(halfH * asp, halfH) * 0.5 + 0.5);
+}
+vec3 through(vec3 o, vec3 d, float eta) {   // object space, the ray is known to hit
+  float tn; vec3 nn;
+  enter(o, d, tn, nn);
+  vec3 p = o + d * tn;
+  vec3 t = refract(d, nn, 1.0 / eta);
+  for (int k = 0; k < 6; k++) {
+    vec3 ne; float te = leave(p, t, ne);
+    p += t * te;
+    vec3 t2 = refract(t, -ne, eta);
+    if (dot(t2, t2) < 0.5) { t = reflect(t, -ne); p -= ne * 1e-4; }   // total internal reflection
+    else { t = t2; break; }
+  }
+  return look(uRot * p + uPos, uRot * t);
+}
+void main() {
+  vec2 q = gl_FragCoord.xy / uRes;
+  float asp = uRes.x / uRes.y;
+  vec3 o = vec3(0.0, 0.0, CAMZ);
+  vec3 d = normalize(vec3((q * 2.0 - 1.0) * vec2(asp, 1.0) * FOV, -1.0));
+  vec3 oO = toObj(o - uPos), dO = toObj(d);
+  vec3 col;
+  float tn; vec3 nn;
+  if (enter(oO, dO, tn, nn)) {
+    col.r = through(oO, dO, uIor - uDisp).r;
+    col.g = through(oO, dO, uIor).g;
+    col.b = through(oO, dO, uIor + uDisp).b;
+    float c = clamp(-dot(dO, nn), 0.0, 1.0);
+    float f0 = pow((uIor - 1.0) / (uIor + 1.0), 2.0);
+    float F = f0 + (1.0 - f0) * pow(1.0 - c, 5.0);
+    vec3 r = reflect(dO, nn);
+    vec3 refl = look(uRot * (oO + dO * tn) + uPos, uRot * r) + vec3(0.06);
+    col = mix(col, refl, F);
+  } else {
+    col = scene(q);
+  }
+  // xerox grain and a soft vignette
+  col += (hash(gl_FragCoord.xy + fract(uTime * 13.0) * 97.0) - 0.5) * 0.075;
+  vec2 v = q - 0.5;
+  col *= 1.0 - dot(v, v) * 0.55;
+  gl_FragColor = vec4(col, 1.0);
+}`;
+  function compile(type, src) {
+    const s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s));
+    return s;
+  }
+  const prog = gl.createProgram();
+  gl.attachShader(prog, compile(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, compile(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  gl.useProgram(prog);
+  const buf = gl.createBuffer();
+  gl.bindBuffer(gl.ARRAY_BUFFER, buf);
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+  const loc = gl.getAttribLocation(prog, 'p');
+  gl.enableVertexAttribArray(loc);
+  gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+  const U = n => gl.getUniformLocation(prog, n);
+  const u = { tex: U('uTex'), res: U('uRes'), time: U('uTime'), ior: U('uIor'), disp: U('uDisp'),
+              inr: U('uInr'), half: U('uHalf'), rot: U('uRot'), pos: U('uPos'),
+              mask: U('uMask'), mouse: U('uMouse'), hover: U('uHover'), dpr: U('uDpr') };
+  function makeTexture(unit) {
+    const t = gl.createTexture();
+    gl.activeTexture(gl.TEXTURE0 + unit);
+    gl.bindTexture(gl.TEXTURE_2D, t);
+    [gl.TEXTURE_WRAP_S, gl.TEXTURE_WRAP_T].forEach(w => gl.texParameteri(gl.TEXTURE_2D, w, gl.CLAMP_TO_EDGE));
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    return t;
+  }
+  gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, true);
+  const tex = makeTexture(0), maskTex = makeTexture(1);
+  gl.uniform1i(u.tex, 0); gl.uniform1i(u.mask, 1);
+  mask = document.createElement('canvas');
+
+  let dpr = 1;
+  function resize() {
+    dpr = Math.min(devicePixelRatio || 1, innerWidth < 760 ? 1.25 : 1.5);
+    canvas.width = Math.round(innerWidth * dpr);
+    canvas.height = Math.round(innerHeight * dpr);
+    gl.viewport(0, 0, canvas.width, canvas.height);
+    drawBackground(canvas.width, canvas.height, dpr);
+    gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, bg);
+    gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, maskTex);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, mask);
+    if (reduce) frame(performance.now());
+  }
+
+  // pointer and scroll steer the glass (eased); the pointer also breaks up the title
+  const aim = { x: 0, y: 0 }, cur = { x: 0, y: 0, s: 0, h: 0 }, ptr = { x: 0.5, y: 0.5, in: false };
+  addEventListener('pointermove', e => {
+    aim.x = e.clientX / innerWidth * 2 - 1; aim.y = e.clientY / innerHeight * 2 - 1;
+    ptr.x = e.clientX / innerWidth; ptr.y = 1 - e.clientY / innerHeight; ptr.in = e.pointerType !== 'touch' || e.buttons > 0;
+  });
+  document.documentElement.addEventListener('pointerleave', () => { ptr.in = false; });
+  addEventListener('pointerup', e => { if (e.pointerType === 'touch') ptr.in = false; });
+  function rotation(ax, ay, az) {
+    const cx = Math.cos(ax), sx = Math.sin(ax), cy = Math.cos(ay), sy = Math.sin(ay), cz = Math.cos(az), sz = Math.sin(az);
+    // R = Ry · Rx · Rz, column-major for WebGL
+    const Rx = [1, 0, 0, 0, cx, sx, 0, -sx, cx], Ry = [cy, 0, -sy, 0, 1, 0, sy, 0, cy], Rz = [cz, sz, 0, -sz, cz, 0, 0, 0, 1];
+    const mul = (A, B) => { const C = new Array(9).fill(0);
+      for (let c = 0; c < 3; c++) for (let r = 0; r < 3; r++) for (let k = 0; k < 3; k++) C[c * 3 + r] += A[k * 3 + r] * B[c * 3 + k];
+      return C; };
+    return new Float32Array(mul(Ry, mul(Rx, Rz)));
+  }
+  function frame(now) {
+    const t = now / 1000;
+    const scroll = Math.min(1.5, scrollY / innerHeight);
+    const k = reduce ? 1 : 0.06;
+    cur.x += (aim.x - cur.x) * k; cur.y += (aim.y - cur.y) * k; cur.s += (scroll - cur.s) * (reduce ? 1 : 0.1);
+    const drift = reduce ? 0 : t * 0.18;
+    const portrait = innerHeight > innerWidth;
+    gl.uniform2f(u.res, canvas.width, canvas.height);
+    gl.uniform1f(u.time, reduce ? 0 : t);
+    gl.uniform1f(u.ior, 1.52);
+    gl.uniform1f(u.disp, 0.045 + 0.03 * Math.abs(cur.x));
+    gl.uniform1f(u.inr, portrait ? 0.22 : 0.27);
+    gl.uniform1f(u.half, portrait ? 0.6 : 1.05);
+    gl.uniformMatrix3fv(u.rot, false, rotation(0.35 + drift + cur.y * 0.9 + cur.s * 2.2, cur.x * 0.55, Math.sin(t * 0.21) * 0.06 - cur.x * 0.08));
+    gl.uniform3f(u.pos, 0, -cur.s * 0.9, 0.55);
+    const hoverAim = ptr.in && scroll < 0.9 ? 1 : 0;
+    cur.h += (hoverAim - cur.h) * (reduce ? 1 : 0.12);
+    gl.uniform2f(u.mouse, ptr.x, ptr.y);
+    gl.uniform1f(u.hover, cur.h);
+    gl.uniform1f(u.dpr, dpr);
+    gl.drawArrays(gl.TRIANGLES, 0, 3);
+  }
+  function loop(now) { frame(now); requestAnimationFrame(loop); }
+
+  document.fonts.ready.then(() => {
+    resize();
+    addEventListener('resize', resize);
+    if (reduce) { addEventListener('scroll', () => frame(performance.now()), { passive: true });
+                  addEventListener('pointermove', () => frame(performance.now())); }
+    else requestAnimationFrame(loop);
+    ready = true;
+  });
+})();
+</script>
+<script>
+// Prism lens over the page text: letters near the pointer are pushed out as through a
+// lens and split into an orange and a blue fringe (dispersion), the same look as the hero.
+(() => {
+  if (!matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+  const R = 120;                                    // lens radius, px
+  const sel = '.content .lead, .content p, .content .notes, ul.req li > *, a.btn > span:first-child, footer .sign, footer .micro, .corner';
+  const chars = [];
+  function split(el) {
+    if (el.dataset.prism) return;
+    el.dataset.prism = '1';
+    const label = document.createElement('span');
+    label.className = 'sr'; label.textContent = el.textContent;
+    const walk = node => {
+      [...node.childNodes].forEach(n => {
+        if (n.nodeType === 1) { walk(n); return; }
+        if (n.nodeType !== 3 || !n.textContent.trim()) return;
+        const frag = document.createDocumentFragment();
+        n.textContent.split(/(\s+)/).forEach(part => {
+          if (!part) return;
+          if (/^\s+$/.test(part)) { frag.appendChild(document.createTextNode(part)); return; }
+          const word = document.createElement('span');
+          word.className = 'pw'; word.setAttribute('aria-hidden', 'true');
+          for (const c of part) {
+            const s = document.createElement('span');
+            s.className = 'pc'; s.textContent = c;
+            word.appendChild(s); chars.push({ el: s, x: 0, y: 0, on: false });
+          }
+          frag.appendChild(word);
+        });
+        n.replaceWith(frag);
+      });
+    };
+    walk(el);
+    el.appendChild(label);
+  }
+  document.querySelectorAll(sel).forEach(split);
+
+  const ring = document.createElement('div');
+  ring.className = 'lens'; ring.setAttribute('aria-hidden', 'true');
+  ring.innerHTML = '<span>n 1.52 · V 59</span>';
+  document.body.appendChild(ring);
+
+  function measure() {                               // page coordinates of every letter
+    for (const c of chars) {
+      const r = c.el.getBoundingClientRect();
+      c.x = r.left + r.width / 2 + scrollX; c.y = r.top + r.height / 2 + scrollY;
+    }
+  }
+  let px = -1e4, py = -1e4, queued = false;
+  function apply() {
+    queued = false;
+    const mx = px + scrollX, my = py + scrollY;
+    let near = 0;
+    for (const c of chars) {
+      const dx = c.x - mx, dy = c.y - my, d = Math.hypot(dx, dy);
+      if (d < R) {
+        const t = 1 - d / R, w = t * t * (3 - 2 * t);
+        const push = 16 * w, s = 4 * w;
+        c.el.style.transform = `translate(${(dx / R) * push}px, ${(dy / R) * push}px) scale(${1 + 0.22 * w})`;
+        c.el.style.textShadow = `${-s}px 0 0 rgba(255,68,0,.9), ${s}px 0 0 rgba(0,170,255,.75)`;
+        c.on = true; near++;
+      } else if (c.on) {
+        c.el.style.transform = ''; c.el.style.textShadow = ''; c.on = false;
+      }
+    }
+    ring.style.transform = `translate(${px - R}px, ${py - R}px)`;
+    ring.classList.toggle('on', near > 0);
+  }
+  const request = () => { if (!queued) { queued = true; requestAnimationFrame(apply); } };
+  addEventListener('pointermove', e => { px = e.clientX; py = e.clientY; request(); });
+  addEventListener('scroll', request, { passive: true });
+  document.documentElement.addEventListener('pointerleave', () => { px = py = -1e4; request(); });
+  addEventListener('resize', () => { measure(); request(); });
+  document.fonts.ready.then(measure);
+  addEventListener('load', measure);
+  measure();
+})();
+</script>
+</body>
+</html>
