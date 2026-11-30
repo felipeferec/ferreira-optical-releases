@@ -1,5 +1,5 @@
 {
-  "version": "0.18.0",
+  "version": "2.5.1",
   "url": "https://felipeferec.github.io/ferreira-optical-releases/",
-  "notes": "Primeira versão pública. Gizmo com controles de IOR, Dispersão e Reflexo em volta do objeto, painel de curvas reorganizado, versão para Windows e aviso automático de novas versões dentro do plugin (Setup → Updates)."
+  "notes": "Nova geração do plugin. 37 presets numerados, com setas que seguem a sua escolha e o vidro sempre no centro, do mesmo tamanho. Clear Center com transição óptica entre o vidro e o centro limpo. Cracked Lens estilhaçado, pirâmide 45° em flint, Honeycomb e Kaleidoscope refeitos. Gizmo em esfera, que trava o eixo pelas alças. Arestas de vidro polido."
 }
